@@ -4208,22 +4208,18 @@ setTimeout(()=>{
   }
 }, 12000);
 
-initGoogleAuth().then(async ()=>{
+initGoogleAuth().then(()=>{
+  let appStarted = false;
   function goToApp(){
+    if(appStarted) return;
+    appStarted = true;
     document.getElementById('gsigninScreen').style.display = 'none';
     document.getElementById('loadingScreen').style.display = 'flex';
     init();
   }
-  // try a silent (no popup, no consent screen) sign-in first — this succeeds automatically
-  // whenever the browser already has a live, previously-approved Google session, so the
-  // "unverified app" warning only ever has to be clicked through when it's truly the first
-  // time (or the grant genuinely expired), not on every single visit
-  try{
-    await requestAccessToken(false);
-    goToApp();
-    return;
-  }catch(err){ /* fall through to showing the manual sign-in button */ }
-
+  // bind the button FIRST and unconditionally — a silent attempt can hang indefinitely
+  // (GIS sometimes never calls back at all instead of rejecting when there's no existing
+  // session), so the click handler must not be gated behind waiting for that to settle
   document.getElementById('btnGoogleSignIn').addEventListener('click', async ()=>{
     const btn = document.getElementById('btnGoogleSignIn');
     btn.disabled = true;
@@ -4236,6 +4232,13 @@ initGoogleAuth().then(async ()=>{
       btn.textContent = '使用 Google 帳號登入';
     }
   });
+
+  // separately, try a silent (no popup, no consent screen) sign-in in the background — if the
+  // browser already has a live, previously-approved session this skips the button entirely, but
+  // it's capped with a timeout so a hang here can never block the button from working
+  const silentAttempt = requestAccessToken(false);
+  const timeout = new Promise((_, reject)=> setTimeout(()=> reject(new Error('timeout')), 2500));
+  Promise.race([silentAttempt, timeout]).then(goToApp).catch(()=>{ /* stay on the sign-in screen, button is already usable */ });
 });
 })();
 </script>
