@@ -4208,16 +4208,29 @@ setTimeout(()=>{
   }
 }, 12000);
 
-initGoogleAuth().then(()=>{
+initGoogleAuth().then(async ()=>{
+  function goToApp(){
+    document.getElementById('gsigninScreen').style.display = 'none';
+    document.getElementById('loadingScreen').style.display = 'flex';
+    init();
+  }
+  // try a silent (no popup, no consent screen) sign-in first — this succeeds automatically
+  // whenever the browser already has a live, previously-approved Google session, so the
+  // "unverified app" warning only ever has to be clicked through when it's truly the first
+  // time (or the grant genuinely expired), not on every single visit
+  try{
+    await requestAccessToken(false);
+    goToApp();
+    return;
+  }catch(err){ /* fall through to showing the manual sign-in button */ }
+
   document.getElementById('btnGoogleSignIn').addEventListener('click', async ()=>{
     const btn = document.getElementById('btnGoogleSignIn');
     btn.disabled = true;
     btn.textContent = '登入中...';
     try{
       await requestAccessToken(true);
-      document.getElementById('gsigninScreen').style.display = 'none';
-      document.getElementById('loadingScreen').style.display = 'flex';
-      init();
+      goToApp();
     }catch(err){
       btn.disabled = false;
       btn.textContent = '使用 Google 帳號登入';
