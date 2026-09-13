@@ -52,6 +52,11 @@ button{font-family:inherit;}
 
 /* ---------- shell ---------- */
 #app{max-width:1400px;margin:0 auto;padding:0 20px 80px;}
+@media(max-width:640px){
+  #app{padding:0 10px 80px;}
+  .topbar-inner{padding:12px 10px;}
+  .card{padding:14px;}
+}
 .topbar{
   position:sticky;top:0;z-index:40;
   background:rgba(17,21,28,0.88);
@@ -67,7 +72,8 @@ button{font-family:inherit;}
 .brand-sub{font-size:11px;color:var(--text-faint);letter-spacing:2px;text-transform:uppercase;font-family:var(--mono);}
 .tabs{display:flex;gap:4px;background:var(--surface-3);border:1px solid rgba(212,162,76,0.22);border-radius:999px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.05);}
 .topbar-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-.backup-actions{display:flex;gap:8px;}
+.topbar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.backup-actions{display:flex;gap:6px;}
 .tab{
   padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;color:var(--text);
   cursor:pointer;border:none;background:transparent;transition:all .15s ease;white-space:nowrap;
@@ -629,15 +635,15 @@ table.matrix tr.total-row td.item-name{background:var(--surface-2);color:var(--g
 .cat-group{margin-bottom:22px;}
 .cat-group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .cat-item{
-  display:grid;grid-template-columns:110px minmax(280px,1fr) 130px auto;gap:10px;align-items:center;
+  display:grid;grid-template-columns:110px minmax(200px,1fr) 90px auto;gap:10px;align-items:center;
   padding:9px 4px;border-bottom:1px solid var(--border);
 }
 .cat-item input.name-input{width:100%;}
 @media(max-width:640px){
-  .cat-item{grid-template-columns:1fr auto;grid-template-areas:"g g" "n n" "b d";row-gap:6px;}
+  .cat-item{grid-template-columns:1fr 86px auto;grid-template-areas:"g g g" "n b d";row-gap:6px;column-gap:8px;}
   .cat-item select.g-select{grid-area:g;width:100%;}
   .cat-item .cat-item-name-wrap{grid-area:n;min-width:0;}
-  .cat-item .budget-display{grid-area:b;}
+  .cat-item .budget-display{grid-area:b;width:100%;padding:6px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cat-item .btn-del-item{grid-area:d;justify-self:end;}
 }
 .cat-item select.g-select{
@@ -673,10 +679,22 @@ table.matrix tr.total-row td.item-name{background:var(--surface-2);color:var(--g
 /* ---------- recurring template view ---------- */
 .rec-intro{color:var(--text-dim);font-size:12.5px;line-height:1.7;margin-bottom:16px;}
 .rec-item{
-  display:grid;grid-template-columns:100px 1fr 1fr 110px 34px auto;gap:10px;align-items:center;
+  display:grid;grid-template-columns:100px 1fr 1fr 90px 34px auto;gap:10px;align-items:center;
   padding:10px 4px;border-bottom:1px solid var(--border);
 }
-@media(max-width:720px){.rec-item{grid-template-columns:1fr;grid-template-areas:"g" "s" "n" "a" "d";gap:6px;padding:12px 4px;}}
+@media(max-width:720px){
+  .rec-item{
+    display:grid;grid-template-columns:1fr 68px 30px 30px;
+    grid-template-areas:"g g g g" "s a r d" "n n n n";
+    gap:6px;padding:12px 4px;align-items:center;
+  }
+  .rec-item select.g-select{grid-area:g;width:100%;}
+  .rec-item .sub-display{grid-area:s;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rec-item .amt-field{grid-area:a;width:100%;}
+  .rec-item .rec-reorder{grid-area:r;}
+  .rec-item .btn-del-rec{grid-area:d;justify-self:center;}
+  .rec-item .note-display{grid-area:n;}
+}
 .rec-reorder{display:flex;flex-direction:column;gap:2px;}
 .rec-reorder button{
   width:28px;height:16px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-faint);
@@ -749,23 +767,23 @@ table.matrix tr.total-row td.item-name{background:var(--surface-2);color:var(--g
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
-      <span class="brand-mark">好智帳</span>
-      <span class="brand-sub">Ledger</span>
-    </div>
-    <div class="topbar-right">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark">好智帳</span>
+        <span class="brand-sub">Ledger</span>
+      </div>
       <div class="backup-actions">
-        <button class="btn btn-sm" id="btnExportBackup">⬇ 備份匯出</button>
-        <button class="btn btn-sm" id="btnImportBackup">⬆ 備份匯入</button>
+        <button class="btn-icon" id="btnExportBackup" title="備份匯出">⬇</button>
+        <button class="btn-icon" id="btnImportBackup" title="備份匯入">⬆</button>
         <input type="file" id="importBackupInput" accept="application/json" style="display:none;">
       </div>
-      <div class="tabs">
-        <button class="tab active" data-view="dashboard">總覽</button>
-        <button class="tab" data-view="ledger">記帳</button>
-        <button class="tab" data-view="recurring">固定支出</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-view="dashboard">總覽</button>
+      <button class="tab" data-view="ledger">記帳</button>
+      <button class="tab" data-view="recurring">固定支出</button>
         <button class="tab" data-view="categories">分類與預算</button>
       </div>
-    </div>
   </div>
 </div>
 
