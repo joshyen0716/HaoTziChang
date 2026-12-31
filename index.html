@@ -868,7 +868,7 @@ table.matrix tr.total-row td.item-name{background:var(--surface-2);color:var(--g
     <div class="ledger-layout">
       <div class="ledger-main">
         <div class="ledger-search-row">
-          <input type="text" class="tx-search" id="txSearch" placeholder="搜尋所有紀錄(項目/備註)...">
+          <input type="text" class="tx-search" id="txSearch" placeholder="搜尋所有紀錄(項目/備註/金額)...">
           <button type="button" class="btn btn-sm" id="btnItemSearch">項目搜尋</button>
           <input type="date" id="itemSearchDateStart" class="item-search-date" title="區間開始">
           <input type="date" id="itemSearchDateEnd" class="item-search-date" title="區間結束">
@@ -1973,7 +1973,9 @@ function renderLedger(){
   if(itemSearchActive){
     txs = getItemSearchResults();
   } else if(q){
-    txs = allTx().filter(t=> (t.sub||'').toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q));
+    const qNum = /^\$?\s*-?\d[\d,]*(\.\d+)?$/.test(q) ? Math.abs(parseFloat(q.replace(/[$,\s]/g,''))) : null;
+    txs = allTx().filter(t=> (t.sub||'').toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q)
+      || (qNum!==null && Math.abs(Number(t.amt))===qNum));
   } else {
     txs = monthTx(state.selectedMonth).slice();
   }
