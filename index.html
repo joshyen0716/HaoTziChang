@@ -1974,7 +1974,7 @@ function renderLedger(){
     txs = getItemSearchResults();
   } else if(q){
     const qNum = /^\$?\s*-?\d[\d,]*(\.\d+)?$/.test(q) ? Math.abs(parseFloat(q.replace(/[$,\s]/g,''))) : null;
-    txs = allTx().filter(t=> (t.sub||'').toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q)
+    txs = allTx().filter(t=> String(t.sub==null?'':t.sub).toLowerCase().includes(q) || String(t.note==null?'':t.note).toLowerCase().includes(q)
       || (qNum!==null && Math.abs(Number(t.amt))===qNum));
   } else {
     txs = monthTx(state.selectedMonth).slice();
